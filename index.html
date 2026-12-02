@@ -1,961 +1,1748 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07130f">
-<meta name="description" content="FootSearch : découvre les joueurs de football, leurs carrières, leurs clubs, leurs distinctions et leurs vidéos.">
-<title>FootSearch | Football Intelligence</title>
-
-<style>
-:root{
-  --bg:#07130f;--surface:#101e18;--surface2:#172820;
-  --surface3:#20372a;--green:#19d68b;--green2:#58eeb3;
-  --text:#f4faf6;--muted:#91a69a;--border:#ffffff17;
-  --gold:#f2c66d;--red:#ff7777;
-}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -15%,#19d68b19,transparent 42%),var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
-button,input,select{font:inherit}
-button{cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-header{height:70px;border-bottom:1px solid var(--border);background:#091710ee;display:flex;align-items:center;position:sticky;top:0;z-index:30;backdrop-filter:blur(14px)}
-.nav{width:min(1250px,94%);margin:auto;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:23px;font-weight:950;letter-spacing:-1px}.logo span,.accent{color:var(--green)}
-.nav small{color:var(--muted);letter-spacing:1.5px;font-size:10px}
-.hero{text-align:center;padding:65px 18px 45px;background:radial-gradient(ellipse at 50% 0%,#19d68b22,transparent 68%)}
-.eyebrow{font-size:11px;color:var(--green);font-weight:800;letter-spacing:2px}
-.hero h1{font-size:clamp(36px,6vw,65px);letter-spacing:-2.5px;line-height:1.04;margin:17px 0}
-.hero h1 span{color:var(--green)}
-.hero p{color:var(--muted);line-height:1.6;max-width:620px;margin:auto}
-.search-wrap{max-width:720px;margin:28px auto 0;position:relative;text-align:left}
-.search-box{display:flex;gap:8px;padding:7px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;box-shadow:0 15px 50px #0003}
-.search-box input{flex:1;min-width:0;background:transparent;color:white;border:0;outline:0;padding:13px;font-size:16px}
-.primary{background:var(--green);color:#062016;border:0;border-radius:9px;padding:12px 19px;font-weight:850;transition:.18s}
-.primary:hover{background:var(--green2);transform:translateY(-1px)}
-.primary:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.secondary{background:var(--surface3);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:10px 13px;font-weight:700}
-.secondary:hover{border-color:var(--green)}
-.suggestions{position:absolute;z-index:25;top:calc(100% + 7px);left:0;right:0;background:#172820;border:1px solid var(--border);border-radius:12px;overflow:auto;box-shadow:0 15px 40px #0009;max-height:380px}
-.suggestion{display:flex;align-items:center;gap:13px;padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border)}
-.suggestion:hover{background:#243c2e}
-.suggestion img{width:42px;height:48px;object-fit:contain;background:#263a2e;border-radius:6px}
-.suggestion-name{font-weight:800}.suggestion-desc{font-size:12px;color:var(--muted);margin-top:4px}
-.container{width:min(1250px,94%);margin:28px auto 65px;min-height:300px}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:25px 0 17px;flex-wrap:wrap}
-.section-title h2{font-size:21px;margin:0}
-.muted,.status{color:var(--muted)}
-.status{min-height:25px;margin:12px 0;line-height:1.5}
-.hidden{display:none!important}
-.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0;padding:15px;background:var(--surface);border:1px solid var(--border);border-radius:13px}
-.filter-field label{display:block;color:var(--muted);font-size:11px;margin:0 0 7px 2px;font-weight:700}
-.filter-field select{width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:11px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:17px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:.2s;min-width:0}
-.card:hover{transform:translateY(-4px);border-color:var(--green)}
-.card-photo{height:225px;background:linear-gradient(145deg,#172820,#0c1912);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
-.card-photo img{width:100%;height:100%;object-fit:contain}
-.placeholder{font-size:55px}
-.card-info{padding:14px}
-.card-info h3{margin:0 0 9px;font-size:17px;cursor:pointer}
-.card-info p{margin:7px 0;color:var(--muted);font-size:13px}
-.card-actions{display:flex;gap:7px;margin-top:13px}
-.card-actions button{flex:1;font-size:11px;padding:9px 7px}
-.tag{display:inline-block;background:#19d68b18;color:var(--green);padding:5px 9px;border-radius:5px;font-size:11px;font-weight:800}
-.compare-check{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;margin-top:10px}
-.compare-check input{accent-color:var(--green)}
-.compare-bar{position:sticky;bottom:12px;z-index:15;margin:25px 0 10px;padding:14px;background:#172820f2;border:1px solid #19d68b66;border-radius:13px;box-shadow:0 10px 35px #0008;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.compare-bar strong{color:var(--green)}
-.back{background:var(--surface2);color:white;border:1px solid var(--border);border-radius:8px;padding:11px 15px;margin-bottom:20px}
-.profile-hero{display:grid;grid-template-columns:290px 1fr;gap:28px;padding:25px;background:var(--surface);border:1px solid var(--border);border-radius:17px}
-.profile-image{height:330px;width:100%;background:linear-gradient(145deg,#172820,#0c1912);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.profile-image img{width:100%;height:100%;object-fit:contain}
-.profile-details h1{font-size:clamp(28px,4vw,43px);margin:13px 0}
-.profile-description{color:var(--muted);line-height:1.6}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:11px;margin-top:22px}
-.stat{background:var(--surface2);border-radius:9px;padding:13px;min-width:0}
-.stat small{display:block;color:var(--muted);margin-bottom:8px}
-.stat strong{font-size:14px;overflow-wrap:anywhere}
-.profile-buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
-.panel{margin-top:20px;padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:15px}
-.panel h2{margin:0 0 18px;font-size:20px}.panel h2 span{color:var(--green)}
-.panel-intro{color:var(--muted);font-size:13px;line-height:1.6;margin:-7px 0 12px}
-.career-item,.award-item{padding:13px 0;border-bottom:1px solid var(--border);display:flex;gap:15px;align-items:center}
-.career-item:last-child,.award-item:last-child{border:0}
-.career-date{color:var(--green);font-size:13px;min-width:150px;font-weight:800}
-.career-team,.award-name{font-weight:800}.award-icon{font-size:23px}
-.video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.video iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:9px;background:#000}
-.video p{font-size:13px;color:var(--muted);line-height:1.5}
-.empty{padding:23px;text-align:center;background:var(--surface2);border-radius:10px;color:var(--muted);line-height:1.6}
-.compare-table-wrap{overflow-x:auto}
-.compare-table{width:100%;border-collapse:collapse;min-width:500px}
-.compare-table th,.compare-table td{padding:13px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
-.compare-table th{color:var(--green)}.compare-table td:first-child{color:var(--muted);width:25%;font-weight:700}
-.favorite-button{border:1px solid var(--border);background:var(--surface2);color:var(--gold);border-radius:8px;padding:9px 11px}
-.favorite-button.active{background:#f2c66d20;border-color:#f2c66d77}
-.notice{color:var(--muted);font-size:12px;line-height:1.6;margin-top:18px}
-.loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:28px;color:var(--muted)}
-.spinner{width:18px;height:18px;border:2px solid #ffffff30;border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-footer{text-align:center;padding:25px;color:var(--muted);border-top:1px solid var(--border);font-size:12px;line-height:1.8}
-@media(max-width:750px){
-  .profile-hero{grid-template-columns:1fr}.profile-image{height:270px}
-  .filters{grid-template-columns:1fr}.nav small{display:none}
-}
-@media(max-width:480px){
-  .search-box{flex-direction:column}.search-box button{width:100%}
-  .career-item{align-items:flex-start;flex-direction:column;gap:6px}
-  .profile-hero,.panel{padding:16px}
-}
-</style>
-</head>
-
-<body>
-<header>
-  <div class="nav">
-    <div class="logo">⚽ FOOT<span>SEARCH</span></div>
-    <small>FOOTBALL INTELLIGENCE</small>
-  </div>
-</header>
-
-<section class="hero">
-  <div class="eyebrow">LA PLATEFORME DES PASSIONNÉS</div>
-  <h1>Tout le football,<br><span>un seul endroit.</span></h1>
-  <p>Découvre les joueurs, leurs parcours, leurs distinctions et leurs vidéos. Compare aussi deux profils côte à côte.</p>
-  <div class="search-wrap">
-    <div class="search-box">
-      <input id="searchInput" type="text" autocomplete="off" placeholder="Recherche un joueur...">
-      <button id="searchButton" class="primary">Rechercher →</button>
-    </div>
-    <div id="suggestions" class="suggestions hidden"></div>
-  </div>
-</section>
-
-<main class="container">
-  <section id="searchSection">
-    <div class="section-title">
-      <h2>Explorer les joueurs</h2>
-      <span id="resultCount" class="muted"></span>
-    </div>
-    <div id="status" class="status">Commence à écrire le nom d'un joueur.</div>
-
-    <div class="filters">
-      <div class="filter-field">
-        <label for="positionFilter">Filtrer par poste</label>
-        <select id="positionFilter"><option value="">Tous les postes</option></select>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07130f" />
+    <meta
+      name="description"
+      content="FootSearch : recherche exclusivement consacrée aux joueurs de football."
+    />
+    <title>FootSearch | Football Intelligence</title>
+    <style>
+      :root {
+        --bg: #07130f;
+        --surface: #101e18;
+        --surface2: #172820;
+        --surface3: #20372a;
+        --green: #19d68b;
+        --green2: #58eeb3;
+        --text: #f4faf6;
+        --muted: #91a69a;
+        --border: #ffffff17;
+        --gold: #f2c66d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 50% -15%, #19d68b19, transparent 42%),
+          var(--bg);
+        color: var(--text);
+        font-family: Arial, sans-serif;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 3px;
+      }
+      header {
+        height: 70px;
+        border-bottom: 1px solid var(--border);
+        background: #091710ee;
+        display: flex;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        backdrop-filter: blur(14px);
+      }
+      .nav {
+        width: min(1250px, 94%);
+        margin: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .logo {
+        font-size: 23px;
+        font-weight: 950;
+        letter-spacing: -1px;
+      }
+      .logo span {
+        color: var(--green);
+      }
+      .nav small {
+        color: var(--muted);
+        letter-spacing: 1.5px;
+        font-size: 10px;
+      }
+      .hero {
+        text-align: center;
+        padding: 65px 18px 45px;
+        background: radial-gradient(
+          ellipse at 50% 0%,
+          #19d68b22,
+          transparent 68%
+        );
+      }
+      .eyebrow {
+        font-size: 11px;
+        color: var(--green);
+        font-weight: 800;
+        letter-spacing: 2px;
+      }
+      .hero h1 {
+        font-size: clamp(36px, 6vw, 65px);
+        letter-spacing: -2.5px;
+        line-height: 1.04;
+        margin: 17px 0;
+      }
+      .hero h1 span {
+        color: var(--green);
+      }
+      .hero p {
+        color: var(--muted);
+        line-height: 1.6;
+        max-width: 620px;
+        margin: auto;
+      }
+      .search-wrap {
+        max-width: 720px;
+        margin: 28px auto 0;
+        position: relative;
+        text-align: left;
+      }
+      .search-box {
+        display: flex;
+        gap: 8px;
+        padding: 7px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: 0 15px 50px #0003;
+      }
+      .search-box input {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        color: white;
+        border: 0;
+        outline: 0;
+        padding: 13px;
+        font-size: 16px;
+      }
+      .primary {
+        background: var(--green);
+        color: #062016;
+        border: 0;
+        border-radius: 9px;
+        padding: 12px 19px;
+        font-weight: 850;
+      }
+      .primary:hover {
+        background: var(--green2);
+      }
+      .primary:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .secondary {
+        background: var(--surface3);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 10px 13px;
+        font-weight: 700;
+      }
+      .suggestions {
+        position: absolute;
+        z-index: 25;
+        top: calc(100% + 7px);
+        left: 0;
+        right: 0;
+        background: #172820;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: auto;
+        box-shadow: 0 15px 40px #0009;
+        max-height: 380px;
+      }
+      .suggestion {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 10px 14px;
+        cursor: pointer;
+        border-bottom: 1px solid var(--border);
+      }
+      .suggestion:hover {
+        background: #243c2e;
+      }
+      .suggestion img {
+        width: 42px;
+        height: 48px;
+        object-fit: contain;
+        background: #263a2e;
+        border-radius: 6px;
+      }
+      .suggestion-name {
+        font-weight: 800;
+      }
+      .suggestion-desc {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .container {
+        width: min(1250px, 94%);
+        margin: 28px auto 65px;
+        min-height: 300px;
+      }
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 25px 0 17px;
+        flex-wrap: wrap;
+      }
+      .section-title h2 {
+        font-size: 21px;
+        margin: 0;
+      }
+      .muted,
+      .status {
+        color: var(--muted);
+      }
+      .status {
+        min-height: 25px;
+        margin: 12px 0;
+        line-height: 1.5;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 18px 0;
+        padding: 15px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+      }
+      .filter-field label {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin: 0 0 7px 2px;
+        font-weight: 700;
+      }
+      .filter-field select {
+        width: 100%;
+        background: var(--surface2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 11px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+        gap: 17px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        transition: 0.2s;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: var(--green);
+      }
+      .card-photo {
+        height: 225px;
+        background: linear-gradient(145deg, #172820, #0c1912);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        overflow: hidden;
+      }
+      .card-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .placeholder {
+        font-size: 55px;
+      }
+      .card-info {
+        padding: 14px;
+      }
+      .card-info h3 {
+        margin: 0 0 9px;
+        font-size: 17px;
+        cursor: pointer;
+      }
+      .card-info p {
+        margin: 7px 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .card-actions {
+        display: flex;
+        gap: 7px;
+        margin-top: 13px;
+      }
+      .card-actions button {
+        flex: 1;
+        font-size: 11px;
+        padding: 9px 7px;
+      }
+      .tag {
+        display: inline-block;
+        background: #19d68b18;
+        color: var(--green);
+        padding: 5px 9px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 800;
+      }
+      .compare-check {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 10px;
+      }
+      .compare-check input {
+        accent-color: var(--green);
+      }
+      .compare-bar {
+        position: sticky;
+        bottom: 12px;
+        z-index: 15;
+        margin: 25px 0 10px;
+        padding: 14px;
+        background: #172820f2;
+        border: 1px solid #19d68b66;
+        border-radius: 13px;
+        box-shadow: 0 10px 35px #0008;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .compare-bar strong {
+        color: var(--green);
+      }
+      .back {
+        background: var(--surface2);
+        color: white;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 11px 15px;
+        margin-bottom: 20px;
+      }
+      .profile-hero {
+        display: grid;
+        grid-template-columns: 290px 1fr;
+        gap: 28px;
+        padding: 25px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 17px;
+      }
+      .profile-image {
+        height: 330px;
+        width: 100%;
+        background: linear-gradient(145deg, #172820, #0c1912);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .profile-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .profile-details h1 {
+        font-size: clamp(28px, 4vw, 43px);
+        margin: 13px 0;
+      }
+      .profile-description {
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 11px;
+        margin-top: 22px;
+      }
+      .stat {
+        background: var(--surface2);
+        border-radius: 9px;
+        padding: 13px;
+        min-width: 0;
+      }
+      .stat small {
+        display: block;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .stat strong {
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      .profile-buttons {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-top: 17px;
+      }
+      .panel {
+        margin-top: 20px;
+        padding: 22px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+      }
+      .panel h2 {
+        margin: 0 0 18px;
+        font-size: 20px;
+      }
+      .panel h2 span {
+        color: var(--green);
+      }
+      .panel-intro {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+        margin: -7px 0 12px;
+      }
+      .career-item,
+      .award-item {
+        padding: 13px 0;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+      .career-item:last-child,
+      .award-item:last-child {
+        border: 0;
+      }
+      .career-date {
+        color: var(--green);
+        font-size: 13px;
+        min-width: 150px;
+        font-weight: 800;
+      }
+      .career-team,
+      .award-name {
+        font-weight: 800;
+      }
+      .award-icon {
+        font-size: 23px;
+      }
+      .video-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+      }
+      .video iframe {
+        width: 100%;
+        aspect-ratio: 16/9;
+        border: 0;
+        border-radius: 9px;
+        background: #000;
+      }
+      .video p {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .empty {
+        padding: 23px;
+        text-align: center;
+        background: var(--surface2);
+        border-radius: 10px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .compare-table-wrap {
+        overflow-x: auto;
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 500px;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 13px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+      }
+      .compare-table th {
+        color: var(--green);
+      }
+      .compare-table td:first-child {
+        color: var(--muted);
+        width: 25%;
+        font-weight: 700;
+      }
+      .favorite-button {
+        border: 1px solid var(--border);
+        background: var(--surface2);
+        color: var(--gold);
+        border-radius: 8px;
+        padding: 9px 11px;
+      }
+      .favorite-button.active {
+        background: #f2c66d20;
+        border-color: #f2c66d77;
+      }
+      .notice {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+        margin-top: 18px;
+      }
+      .loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 28px;
+        color: var(--muted);
+      }
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border: 2px solid #ffffff30;
+        border-top-color: var(--green);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      footer {
+        text-align: center;
+        padding: 25px;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        line-height: 1.8;
+      }
+      @media (max-width: 750px) {
+        .profile-hero {
+          grid-template-columns: 1fr;
+        }
+        .profile-image {
+          height: 270px;
+        }
+        .filters {
+          grid-template-columns: 1fr;
+        }
+        .nav small {
+          display: none;
+        }
+      }
+      @media (max-width: 480px) {
+        .search-box {
+          flex-direction: column;
+        }
+        .search-box button {
+          width: 100%;
+        }
+        .career-item {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 6px;
+        }
+        .profile-hero,
+        .panel {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="nav">
+        <div class="logo">⚽ FOOT<span>SEARCH</span></div>
+        <small>FOOTBALL INTELLIGENCE</small>
       </div>
-      <div class="filter-field">
-        <label for="countryFilter">Filtrer par nationalité</label>
-        <select id="countryFilter"><option value="">Toutes les nationalités</option></select>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">LA PLATEFORME DES PASSIONNÉS</div>
+      <h1>Tout le football,<br /><span>un seul endroit.</span></h1>
+      <p>
+        Retrouve les légendes et les stars du football, découvre leurs carrières
+        et compare leurs profils.
+      </p>
+      <div class="search-wrap">
+        <div class="search-box">
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Ex : Michel Platini, Mbappé, Zidane..."
+          />
+          <button id="searchButton" class="primary">Rechercher →</button>
+        </div>
+        <div id="suggestions" class="suggestions hidden"></div>
       </div>
-      <div class="filter-field">
-        <label for="clubFilter">Filtrer par club</label>
-        <select id="clubFilter"><option value="">Tous les clubs</option></select>
-      </div>
-    </div>
+    </section>
 
-    <div id="results" class="grid"></div>
+    <main class="container">
+      <section id="searchSection">
+        <div class="section-title">
+          <h2>Explorer les joueurs</h2>
+          <span id="resultCount" class="muted"></span>
+        </div>
+        <div id="status" class="status">
+          Recherche exclusivement des joueurs de football.
+        </div>
+        <div class="filters">
+          <div class="filter-field">
+            <label for="positionFilter">Poste</label
+            ><select id="positionFilter">
+              <option value="">Tous les postes</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="countryFilter">Nationalité</label
+            ><select id="countryFilter">
+              <option value="">Toutes les nationalités</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="clubFilter">Club</label
+            ><select id="clubFilter">
+              <option value="">Tous les clubs</option>
+            </select>
+          </div>
+        </div>
+        <div id="results" class="grid"></div>
+        <div id="compareBar" class="compare-bar hidden">
+          <div>
+            <strong id="compareCount">0 joueur sélectionné</strong><br /><span
+              class="muted"
+              >Choisis deux joueurs pour les comparer.</span
+            >
+          </div>
+          <div>
+            <button id="compareButton" class="primary" disabled>
+              Comparer
+            </button>
+            <button id="clearCompareButton" class="secondary">Effacer</button>
+          </div>
+        </div>
+      </section>
+      <section id="profileSection" class="hidden">
+        <button id="backButton" class="back">← Retour aux résultats</button>
+        <div id="profileContent"></div>
+      </section>
+      <section id="comparisonSection" class="hidden">
+        <button id="backFromCompare" class="back">
+          ← Retour aux résultats
+        </button>
+        <div id="comparisonContent"></div>
+      </section>
+    </main>
+    <footer>
+      FOOTSEARCH · Une plateforme consacrée exclusivement aux joueurs de
+      football.<br />Données contributives issues de Wikidata, Wikimedia Commons
+      et YouTube.
+    </footer>
 
-    <div id="compareBar" class="compare-bar hidden">
-      <div><strong id="compareCount">0 joueur sélectionné</strong><br><span class="muted">Choisis deux joueurs pour les comparer.</span></div>
-      <div>
-        <button id="compareButton" class="primary" disabled>Comparer</button>
-        <button id="clearCompareButton" class="secondary">Effacer</button>
-      </div>
-    </div>
-  </section>
+    <script>
+      "use strict";
 
-  <section id="profileSection" class="hidden">
-    <button id="backButton" class="back">← Retour aux résultats</button>
-    <div id="profileContent"></div>
-  </section>
+      /* Configure ici une nouvelle clé YouTube si tu souhaites les vidéos.
+   Ne remets surtout pas la clé qui a été publiée précédemment.
+   Une clé dans un site statique est visible : restreins-la dans Google Cloud. */
+      const YOUTUBE_API_KEY = "AIzaSyAgKUikJXrThcSG9nXFyId4qn4QpN6snLI";
 
-  <section id="comparisonSection" class="hidden">
-    <button id="backFromCompare" class="back">← Retour aux résultats</button>
-    <div id="comparisonContent"></div>
-  </section>
-</main>
+      const WIKI = "https://www.wikidata.org/w/api.php";
+      const HUMAN = "Q5";
+      const FOOTBALL = "Q2736";
+      const FOOTBALLER = "Q937857";
 
-<footer>
-  FOOTSEARCH · Informations issues de Wikidata, Wikimedia Commons et YouTube.
-  <br>Les bases contributives peuvent contenir des informations incomplètes ou anciennes.
-</footer>
+      const positions = {
+        goalkeeper: "Gardien de but",
+        keeper: "Gardien de but",
+        defender: "Défenseur",
+        "centre-back": "Défenseur central",
+        "center-back": "Défenseur central",
+        "left-back": "Arrière gauche",
+        "right-back": "Arrière droit",
+        "full-back": "Arrière latéral",
+        "wing-back": "Piston",
+        "left-wing-back": "Piston gauche",
+        "right-wing-back": "Piston droit",
+        midfielder: "Milieu de terrain",
+        "defensive-midfield": "Milieu défensif",
+        "defensive-midfielder": "Milieu défensif",
+        "central-midfield": "Milieu central",
+        "central-midfielder": "Milieu central",
+        "attacking-midfield": "Milieu offensif",
+        "attacking-midfielder": "Milieu offensif",
+        "left-midfield": "Milieu gauche",
+        "right-midfield": "Milieu droit",
+        winger: "Ailier",
+        "left-winger": "Ailier gauche",
+        "right-winger": "Ailier droit",
+        forward: "Attaquant",
+        striker: "Avant-centre",
+        "centre-forward": "Avant-centre",
+        "center-forward": "Avant-centre",
+        "second-striker": "Deuxième attaquant",
+      };
 
-<script>
-"use strict";
+      const countryNames = {
+        France: "France",
+        England: "Angleterre",
+        Spain: "Espagne",
+        Germany: "Allemagne",
+        Italy: "Italie",
+        Portugal: "Portugal",
+        Brazil: "Brésil",
+        Argentina: "Argentine",
+        Netherlands: "Pays-Bas",
+        Belgium: "Belgique",
+        Croatia: "Croatie",
+        Morocco: "Maroc",
+        Senegal: "Sénégal",
+        "Ivory Coast": "Côte d’Ivoire",
+        "United States": "États-Unis",
+        Uruguay: "Uruguay",
+        Switzerland: "Suisse",
+        Japan: "Japon",
+        "South Korea": "Corée du Sud",
+        Cameroon: "Cameroun",
+        Nigeria: "Nigeria",
+        Algeria: "Algérie",
+        Tunisia: "Tunisie",
+        Egypt: "Égypte",
+        Scotland: "Écosse",
+        Wales: "Pays de Galles",
+        Turkey: "Turquie",
+        Poland: "Pologne",
+        Sweden: "Suède",
+        Norway: "Norvège",
+        Denmark: "Danemark",
+      };
 
-/*
-  CLÉ YOUTUBE :
-  Remplace cette valeur uniquement si tu as configuré une clé dédiée.
-  Une clé utilisée dans un site web public est visible par les visiteurs.
-  Restreins-la à YouTube Data API v3 et aux domaines autorisés.
-  Ne réutilise surtout pas la clé que tu as publiée précédemment.
+      const entityCache = new Map();
+      const labelCache = new Map();
+      const careerCache = new Map();
+      const awardCache = new Map();
+      const videoCache = new Map();
+
+      let lastSearchPlayers = [];
+      let selectedForCompare = [];
+      let currentProfileRequest = 0;
+      let suggestionRequest = 0;
+      let suggestionTimer = null;
+      let searchRequest = 0;
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#039;",
+            })[c],
+        );
+      }
+      function normalizeText(value) {
+        return String(value || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[_-]/g, " ")
+          .trim();
+      }
+      function translatePosition(value) {
+        if (!value) return "Non renseigné";
+        const key = String(value)
+          .toLowerCase()
+          .trim()
+          .replaceAll("_", "-")
+          .replaceAll(" ", "-");
+        return positions[key] || value;
+      }
+      function translateCountry(value) {
+        return value ? countryNames[value] || value : "Non renseigné";
+      }
+
+      function formatDateValue(value, precision = null) {
+        if (!value) return "Non renseigné";
+        const raw = typeof value === "string" ? value : value.time;
+        if (!raw) return "Non renseigné";
+        const match = raw.match(/^([+-]?\d+)-(\d{2})-(\d{2})/);
+        if (!match) return "Non renseigné";
+        const yearNum = Number(match[1]),
+          month = Number(match[2]),
+          day = Number(match[3]);
+        if (!Number.isFinite(yearNum)) return "Non renseigné";
+        const year = String(Math.abs(yearNum)).padStart(4, "0");
+        const yearText = (yearNum < 0 ? "-" : "") + year;
+        if (precision !== null && precision <= 9) return yearText;
+        if (precision === 10)
+          return month >= 1 && month <= 12
+            ? `${String(month).padStart(2, "0")}/${yearText}`
+            : yearText;
+        if (month < 1 || month > 12) return yearText;
+        if (day < 1 || day > 31)
+          return `${String(month).padStart(2, "0")}/${yearText}`;
+        return `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${yearText}`;
+      }
+      function getClaim(entity, property, index = 0) {
+        return (
+          entity?.claims?.[property]?.[index]?.mainsnak?.datavalue?.value ??
+          null
+        );
+      }
+      function getClaimIds(entity, property) {
+        return (entity?.claims?.[property] || [])
+          .map((x) => x.mainsnak?.datavalue?.value?.id)
+          .filter(Boolean);
+      }
+      function getLabel(entity) {
+        return (
+          entity?.labels?.fr?.value ||
+          entity?.labels?.en?.value ||
+          "Nom inconnu"
+        );
+      }
+      function getDescription(entity) {
+        return (
+          entity?.descriptions?.fr?.value ||
+          entity?.descriptions?.en?.value ||
+          ""
+        );
+      }
+
+      async function wiki(params) {
+        const url = new URL(WIKI);
+        Object.entries({ ...params, origin: "*", uselang: "fr" }).forEach(
+          ([k, v]) => url.searchParams.set(k, v),
+        );
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Wikidata : " + response.status);
+        return response.json();
+      }
+
+      async function getEntities(ids, props = "labels|descriptions|claims") {
+        const unique = [...new Set(ids.filter(Boolean))],
+          output = {},
+          missing = [];
+        for (const id of unique) {
+          const key = id + "|" + props;
+          if (entityCache.has(key)) output[id] = entityCache.get(key);
+          else missing.push(id);
+        }
+        for (let i = 0; i < missing.length; i += 40) {
+          const batch = missing.slice(i, i + 40);
+          const data = await wiki({
+            action: "wbgetentities",
+            ids: batch.join("|"),
+            languages: "fr|en",
+            props,
+            format: "json",
+          });
+          for (const [id, entity] of Object.entries(data.entities || {})) {
+            output[id] = entity;
+            entityCache.set(id + "|" + props, entity);
+          }
+        }
+        return output;
+      }
+
+      /*
+  FILTRE CENTRAL :
+  1. La fiche doit représenter une personne (instance de Q5).
+  2. Il faut une occupation de footballeur (Q937857),
+     ou le football comme sport (Q2736),
+     ou une description explicite de joueur de football.
+  3. Une fiche qui indique un autre sport est rejetée.
+  Les films, stades, clubs et équipes ne sont donc pas des résultats.
 */
-const YOUTUBE_API_KEY = "AIzaSyAgKUikJXrThcSG9nXFyId4qn4QpN6snLI";
+      function isFootballPlayer(entity) {
+        if (!entity?.id) return false;
 
-const WIKI = "https://www.wikidata.org/w/api.php";
-const positions = {
-  goalkeeper:"Gardien de but",keeper:"Gardien de but",
-  defender:"Défenseur","centre-back":"Défenseur central","center-back":"Défenseur central",
-  "left-back":"Arrière gauche","right-back":"Arrière droit","full-back":"Arrière latéral",
-  "wing-back":"Piston","left-wing-back":"Piston gauche","right-wing-back":"Piston droit",
-  midfielder:"Milieu de terrain","defensive-midfield":"Milieu défensif",
-  "defensive-midfielder":"Milieu défensif","central-midfield":"Milieu central",
-  "central-midfielder":"Milieu central","attacking-midfield":"Milieu offensif",
-  "attacking-midfielder":"Milieu offensif","left-midfield":"Milieu gauche",
-  "right-midfield":"Milieu droit",winger:"Ailier","left-winger":"Ailier gauche",
-  "right-winger":"Ailier droit",forward:"Attaquant",striker:"Avant-centre",
-  "centre-forward":"Avant-centre","center-forward":"Avant-centre",
-  "second-striker":"Deuxième attaquant"
-};
+        const instance = getClaimIds(entity, "P31");
+        if (!instance.includes(HUMAN)) return false;
 
-const countryNames = {
-  France:"France",England:"Angleterre",Spain:"Espagne",Germany:"Allemagne",
-  Italy:"Italie",Portugal:"Portugal",Brazil:"Brésil",Argentina:"Argentine",
-  Netherlands:"Pays-Bas",Belgium:"Belgique",Croatia:"Croatie",Morocco:"Maroc",
-  Senegal:"Sénégal","Ivory Coast":"Côte d’Ivoire","United States":"États-Unis",
-  Uruguay:"Uruguay",Switzerland:"Suisse",Japan:"Japon","South Korea":"Corée du Sud",
-  Cameroon:"Cameroun",Nigeria:"Nigeria",Algeria:"Algérie",Tunisia:"Tunisie",
-  Egypt:"Égypte",Scotland:"Écosse",Wales:"Pays de Galles",Turkey:"Turquie",
-  Poland:"Pologne",Sweden:"Suède",Norway:"Norvège",Denmark:"Danemark"
-};
+        const occupations = getClaimIds(entity, "P106");
+        const sports = getClaimIds(entity, "P641");
 
-const entityCache = new Map();
-const labelCache = new Map();
-const careerCache = new Map();
-const awardCache = new Map();
-const videoCache = new Map();
+        if (sports.length && !sports.includes(FOOTBALL)) return false;
 
-let lastSearchPlayers = [];
-let selectedForCompare = [];
-let currentProfileRequest = 0;
-let suggestionRequest = 0;
-let suggestionTimer = null;
-let searchRequest = 0;
+        if (occupations.includes(FOOTBALLER) || sports.includes(FOOTBALL))
+          return true;
 
-const $ = id => document.getElementById(id);
+        const description = normalizeText(getDescription(entity));
+        const label = normalizeText(getLabel(entity));
 
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-  })[c]);
-}
+        const footballerDescription =
+          /\bfootballeur\b/.test(description) ||
+          /\bfootballeuse\b/.test(description) ||
+          /\bfootballer\b/.test(description) ||
+          /\bsoccer player\b/.test(description) ||
+          /\bassociation football player\b/.test(description) ||
+          /\bjoueur de football\b/.test(description) ||
+          /\bjoueuse de football\b/.test(description);
 
-function normalizeText(value){
-  return String(value || "").toLowerCase().normalize("NFD")
-    .replace(/[\u0300-\u036f]/g,"").replace(/[_-]/g," ").trim();
-}
+        const footballerLabel =
+          /\bfootballeur\b/.test(label) || /\bfootballer\b/.test(label);
 
-function translatePosition(value){
-  if(!value) return "Non renseigné";
-  const key=String(value).toLowerCase().trim().replaceAll("_","-").replaceAll(" ","-");
-  return positions[key] || value;
-}
+        return footballerDescription || footballerLabel;
+      }
 
-function translateCountry(value){
-  if(!value) return "Non renseigné";
-  return countryNames[value] || value;
-}
+      function entityToPlayer(entity) {
+        return {
+          id: entity.id,
+          name: getLabel(entity),
+          description: getDescription(entity) || "Joueur de football",
+          image: getClaim(entity, "P18"),
+          countryId: getClaim(entity, "P27")?.id || null,
+          positionId: getClaim(entity, "P413")?.id || null,
+          birth: getClaim(entity, "P569"),
+          height: getClaim(entity, "P2048")?.amount || null,
+          shirtNumber: getClaim(entity, "P1618"),
+          footId: getClaim(entity, "P423")?.id || null,
+        };
+      }
 
-function formatDateValue(value,precision=null){
-  if(!value) return "Non renseigné";
-  const raw=typeof value==="string"?value:value.time;
-  if(!raw) return "Non renseigné";
-  const match=raw.match(/^([+-]?\d+)-(\d{2})-(\d{2})/);
-  if(!match) return "Non renseigné";
-  const yearNum=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
-  if(!Number.isFinite(yearNum)) return "Non renseigné";
-  const year=String(Math.abs(yearNum)).padStart(4,"0");
-  const yearText=(yearNum<0?"-":"")+year;
-  if(precision!==null && precision<=9) return yearText;
-  if(precision===10){
-    return month>=1&&month<=12?`${String(month).padStart(2,"0")}/${yearText}`:yearText;
-  }
-  if(month<1||month>12) return yearText;
-  if(day<1||day>31) return `${String(month).padStart(2,"0")}/${yearText}`;
-  return `${String(day).padStart(2,"0")}/${String(month).padStart(2,"0")}/${yearText}`;
-}
-
-function getClaim(entity,property,index=0){
-  return entity?.claims?.[property]?.[index]?.mainsnak?.datavalue?.value ?? null;
-}
-
-function getClaimIds(entity,property){
-  return (entity?.claims?.[property]||[])
-    .map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean);
-}
-
-function getLabel(entity){
-  return entity?.labels?.fr?.value || entity?.labels?.en?.value || "Nom inconnu";
-}
-
-function getDescription(entity){
-  return entity?.descriptions?.fr?.value || entity?.descriptions?.en?.value || "Joueur de football";
-}
-
-async function wiki(params){
-  const url=new URL(WIKI);
-  Object.entries({...params,origin:"*",uselang:"fr"}).forEach(([k,v])=>url.searchParams.set(k,v));
-  const response=await fetch(url);
-  if(!response.ok) throw new Error("Erreur Wikidata : "+response.status);
-  return response.json();
-}
-
-async function getEntities(ids,props="labels|descriptions|claims"){
-  const unique=[...new Set(ids.filter(Boolean))];
-  const output={},missing=[];
-  for(const id of unique){
-    const key=id+"|"+props;
-    if(entityCache.has(key)) output[id]=entityCache.get(key);
-    else missing.push(id);
-  }
-  for(let i=0;i<missing.length;i+=40){
-    const batch=missing.slice(i,i+40);
-    const data=await wiki({
-      action:"wbgetentities",ids:batch.join("|"),languages:"fr|en",
-      props,format:"json"
-    });
-    for(const [id,entity] of Object.entries(data.entities||{})){
-      output[id]=entity;
-      entityCache.set(id+"|"+props,entity);
-    }
-  }
-  return output;
-}
-
-/*
-  Filtrage plus souple :
-  - le joueur est accepté si Wikidata le classe comme footballeur ;
-  - ou s'il indique explicitement le football comme sport ;
-  - si le sport est renseigné comme un autre sport, le résultat est rejeté.
-  Les fiches Wikidata incomplètes restent parfois impossibles à vérifier.
-*/
-function isAssociationFootballPlayer(entity){
-  const occupations=getClaimIds(entity,"P106");
-  const sports=getClaimIds(entity,"P641");
-  const footballOccupation=occupations.includes("Q937857");
-  const footballSport=sports.includes("Q2736");
-  if(sports.length && !footballSport) return false;
-  if(footballOccupation || footballSport) return true;
-
-  const desc=normalizeText(getDescription(entity));
-  const footballWords=[
-    "footballer","association football player","joueur de football",
-    "football player","soccer player","footballeur"
-  ];
-  return !sports.length && footballWords.some(word=>desc.includes(normalizeText(word)));
-}
-
-function entityToPlayer(entity){
-  const height=getClaim(entity,"P2048");
-  const foot=getClaim(entity,"P423");
-  return {
-    id:entity.id,
-    name:getLabel(entity),
-    description:getDescription(entity),
-    image:getClaim(entity,"P18"),
-    countryId:getClaim(entity,"P27")?.id||null,
-    positionId:getClaim(entity,"P413")?.id||null,
-    birth:getClaim(entity,"P569"),
-    height:height?.amount||null,
-    shirtNumber:getClaim(entity,"P1618"),
-    footId:foot?.id||null,
-    source:"wiki"
-  };
-}
-
-async function searchWiki(name,limit=30,language="fr"){
-  const data=await wiki({
-    action:"wbsearchentities",search:name,language,type:"item",
-    limit:String(limit),format:"json"
-  });
-  const ids=(data.search||[]).map(x=>x.id);
-  if(!ids.length) return [];
-  const entities=await getEntities(ids);
-  return ids.map(id=>entities[id]).filter(Boolean)
-    .filter(isAssociationFootballPlayer).map(entityToPlayer);
-}
-
-async function searchPlayers(name){
-  let players=await searchWiki(name,50,"fr").catch(()=>[]);
-  if(players.length<5){
-    const english=await searchWiki(name,30,"en").catch(()=>[]);
-    for(const player of english){
-      if(!players.some(p=>p.id===player.id)) players.push(player);
-    }
-  }
-  return players;
-}
-
-function commonsPhoto(file){
-  if(!file) return null;
-  return "https://commons.wikimedia.org/wiki/Special:FilePath/"+
-    encodeURIComponent(file)+"?width=700";
-}
-
-function getPhotoUrl(player){
-  return player.image?commonsPhoto(player.image):null;
-}
-
-async function getEntityLabel(id){
-  if(!id) return null;
-  if(labelCache.has(id)) return labelCache.get(id);
-  try{
-    const entities=await getEntities([id],"labels");
-    const label=getLabel(entities[id]);
-    if(label!=="Nom inconnu"){
-      labelCache.set(id,label);
-      return label;
-    }
-  }catch(error){console.warn("Label indisponible",id,error)}
-  return null;
-}
-
-function calculateAge(birth){
-  if(!birth?.time || birth.precision<11) return "Non renseigné";
-  const match=birth.time.match(/^[+-]?(\d{4})-(\d{2})-(\d{2})/);
-  if(!match) return "Non renseigné";
-  const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
-  const today=new Date();
-  let age=today.getFullYear()-year;
-  if(today.getMonth()+1<month||(today.getMonth()+1===month&&today.getDate()<day)) age--;
-  return age>=0&&age<120?age+" ans":"Non renseigné";
-}
-
-function formatHeight(value){
-  if(!value) return "Non renseignée";
-  const number=Number(String(value).replace("+",""));
-  return Number.isFinite(number)?number.toFixed(2)+" m":"Non renseignée";
-}
-
-/* Suggestions pendant la saisie, avec protection contre les réponses tardives. */
-async function updateSuggestions(){
-  const query=$("searchInput").value.trim();
-  const box=$("suggestions");
-  clearTimeout(suggestionTimer);
-  const request=++suggestionRequest;
-  if(!query){
-    box.classList.add("hidden");box.innerHTML="";return;
-  }
-  suggestionTimer=setTimeout(async()=>{
-    try{
-      const players=await searchPlayers(query);
-      if(request!==suggestionRequest) return;
-      box.innerHTML="";
-      if(!players.length){box.classList.add("hidden");return;}
-      players.slice(0,8).forEach(player=>{
-        const row=document.createElement("div");
-        row.className="suggestion";
-        const photo=getPhotoUrl(player);
-        row.innerHTML=`
-          ${photo?`<img src="${escapeHTML(photo)}" alt="" loading="lazy" onerror="this.style.display='none'">`:`<div style="width:42px;text-align:center">⚽</div>`}
-          <div><div class="suggestion-name">${escapeHTML(player.name)}</div>
-          <div class="suggestion-desc">${escapeHTML(player.description)}</div></div>`;
-        row.addEventListener("click",()=>{
-          $("searchInput").value=player.name;
-          box.classList.add("hidden");
-          openProfile(player);
+      async function searchWiki(query, language, limit = 50) {
+        const data = await wiki({
+          action: "wbsearchentities",
+          search: query,
+          language,
+          type: "item",
+          limit: String(limit),
+          format: "json",
         });
-        box.appendChild(row);
-      });
-      box.classList.remove("hidden");
-    }catch(error){box.classList.add("hidden")}
-  },300);
-}
+        const ids = (data.search || []).map((item) => item.id);
+        if (!ids.length) return [];
+        const entities = await getEntities(ids);
+        return ids
+          .map((id) => entities[id])
+          .filter(Boolean)
+          .filter(isFootballPlayer)
+          .map(entityToPlayer);
+      }
 
-/* Carrière : Wikidata P54 avec périodes renseignées. */
-const NATIONAL_TEAM_CLASS="Q6979593";
+      /*
+  Plusieurs recherches complémentaires :
+  - nom en français ;
+  - nom en anglais ;
+  - recherche avec le terme footballeur ;
+  - recherche anglaise avec footballer.
+  Les doublons sont supprimés par identifiant Wikidata.
+*/
+      async function searchPlayers(query) {
+        const searches = [
+          searchWiki(query, "fr", 50),
+          searchWiki(query, "en", 50),
+          searchWiki(query + " footballeur", "fr", 30),
+          searchWiki(query + " footballer", "en", 30),
+        ];
+        const groups = await Promise.allSettled(searches);
+        const merged = new Map();
 
-function isClearlyOtherSport(team){
-  const text=normalizeText(getLabel(team)+" "+(team?.descriptions?.fr?.value||"")+" "+(team?.descriptions?.en?.value||""));
-  return ["rugby","basketball","cricket","handball","volleyball","ice hockey","hockey sur glace","baseball"]
-    .some(sport=>text.includes(normalizeText(sport)));
-}
+        for (const group of groups) {
+          if (group.status !== "fulfilled") continue;
+          for (const player of group.value) {
+            if (!merged.has(player.id)) merged.set(player.id, player);
+          }
+        }
 
-function isNationalTeam(team,classLabels){
-  const name=normalizeText(getLabel(team));
-  const description=normalizeText((team?.descriptions?.fr?.value||"")+" "+(team?.descriptions?.en?.value||""));
-  const classes=normalizeText(classLabels.join(" "));
-  const instanceIds=getClaimIds(team,"P31");
-  if(instanceIds.includes(NATIONAL_TEAM_CLASS)) return true;
-  if(/national association football team|national football team|equipe nationale de football/.test(description)) return true;
-  if(/national association football team|equipe nationale de football/.test(classes)) return true;
-  return /\b(national team|equipe nationale|seleccion nacional|nationalmannschaft)\b/.test(name);
-}
+        const players = [...merged.values()];
+        const normalized = normalizeText(query);
 
-function dateYear(value){
-  const raw=typeof value==="string"?value:value?.time||"";
-  const match=raw.match(/\d{4}/);
-  return match?Number(match[0]):0;
-}
+        players.sort((a, b) => {
+          const aExact = normalizeText(a.name) === normalized ? 1 : 0;
+          const bExact = normalizeText(b.name) === normalized ? 1 : 0;
+          if (aExact !== bExact) return bExact - aExact;
+          const aStarts = normalizeText(a.name).startsWith(normalized) ? 1 : 0;
+          const bStarts = normalizeText(b.name).startsWith(normalized) ? 1 : 0;
+          return bStarts - aStarts || a.name.localeCompare(b.name);
+        });
+        return players;
+      }
 
-async function getCareer(playerId){
-  if(careerCache.has(playerId)) return careerCache.get(playerId);
-  const data=await wiki({action:"wbgetentities",ids:playerId,props:"claims",format:"json"});
-  const statements=data.entities?.[playerId]?.claims?.P54||[];
-  const entries=statements.map(statement=>{
-    const teamId=statement.mainsnak?.datavalue?.value?.id;
-    const qualifiers=statement.qualifiers||{};
-    return {
-      teamId,
-      start:qualifiers.P580?.[0]?.datavalue?.value||null,
-      end:qualifiers.P582?.[0]?.datavalue?.value||null
-    };
-  }).filter(item=>item.teamId&&(item.start||item.end));
+      function commonsPhoto(file) {
+        if (!file) return null;
+        return (
+          "https://commons.wikimedia.org/wiki/Special:FilePath/" +
+          encodeURIComponent(file) +
+          "?width=700"
+        );
+      }
+      function getPhotoUrl(player) {
+        return player.image ? commonsPhoto(player.image) : null;
+      }
 
-  if(!entries.length){
-    const empty={international:[],clubs:[]};
-    careerCache.set(playerId,empty);return empty;
-  }
+      async function getEntityLabel(id) {
+        if (!id) return null;
+        if (labelCache.has(id)) return labelCache.get(id);
+        try {
+          const entities = await getEntities([id], "labels");
+          const label = getLabel(entities[id]);
+          if (label !== "Nom inconnu") {
+            labelCache.set(id, label);
+            return label;
+          }
+        } catch (error) {
+          console.warn("Label indisponible", id);
+        }
+        return null;
+      }
 
-  const teamIds=[...new Set(entries.map(x=>x.teamId))];
-  const teams=await getEntities(teamIds,"labels|descriptions|claims");
-  const classIds=teamIds.flatMap(id=>getClaimIds(teams[id],"P31"));
-  const classes=classIds.length?await getEntities(classIds,"labels|descriptions"):{};
+      function calculateAge(birth) {
+        if (!birth?.time || birth.precision < 11) return "Non renseigné";
+        const match = birth.time.match(/^[+-]?(\d{4})-(\d{2})-(\d{2})/);
+        if (!match) return "Non renseigné";
+        const year = Number(match[1]),
+          month = Number(match[2]),
+          day = Number(match[3]);
+        const today = new Date();
+        let age = today.getFullYear() - year;
+        if (
+          today.getMonth() + 1 < month ||
+          (today.getMonth() + 1 === month && today.getDate() < day)
+        )
+          age--;
+        return age >= 0 && age < 120 ? age + " ans" : "Non renseigné";
+      }
+      function formatHeight(value) {
+        if (!value) return "Non renseignée";
+        const number = Number(String(value).replace("+", ""));
+        return Number.isFinite(number)
+          ? number.toFixed(2) + " m"
+          : "Non renseignée";
+      }
 
-  function classLabels(team){
-    return getClaimIds(team,"P31").map(id=>getLabel(classes[id])).filter(Boolean);
-  }
+      /* Suggestions instantanées pendant la saisie. */
+      async function updateSuggestions() {
+        const query = $("searchInput").value.trim();
+        const box = $("suggestions");
+        clearTimeout(suggestionTimer);
+        const request = ++suggestionRequest;
+        if (!query) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+          return;
+        }
 
-  const international=[],clubs=[];
-  for(const entry of entries){
-    const team=teams[entry.teamId];
-    if(!team||isClearlyOtherSport(team)) continue;
-    const national=isNationalTeam(team,classLabels(team));
-    const item={
-      team:getLabel(team),
-      start:entry.start?formatDateValue(entry.start,entry.start.precision):"Date inconnue",
-      end:entry.end?formatDateValue(entry.end,entry.end.precision):"En cours",
-      sort:dateYear(entry.start)
-    };
-    (national?international:clubs).push(item);
-  }
+        suggestionTimer = setTimeout(async () => {
+          try {
+            const players = await searchPlayers(query);
+            if (request !== suggestionRequest) return;
+            box.innerHTML = "";
+            if (!players.length) {
+              box.classList.add("hidden");
+              return;
+            }
 
-  const sort=(a,b)=>a.sort-b.sort;
-  international.sort(sort);clubs.sort(sort);
-  const result={international,clubs};
-  careerCache.set(playerId,result);
-  return result;
-}
+            players.slice(0, 8).forEach((player) => {
+              const row = document.createElement("div");
+              row.className = "suggestion";
+              const photo = getPhotoUrl(player);
+              row.innerHTML = `
+     ${photo ? `<img src="${escapeHTML(photo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<div style="width:42px;text-align:center">⚽</div>`}
+     <div><div class="suggestion-name">${escapeHTML(player.name)}</div>
+     <div class="suggestion-desc">${escapeHTML(player.description)}</div></div>`;
+              row.addEventListener("click", () => {
+                $("searchInput").value = player.name;
+                box.classList.add("hidden");
+                openProfile(player);
+              });
+              box.appendChild(row);
+            });
+            box.classList.remove("hidden");
+          } catch (error) {
+            box.classList.add("hidden");
+          }
+        }, 350);
+      }
 
-/* Palmarès : distinction entre données absentes et absence réelle de trophées. */
-async function getAwards(playerId){
-  if(awardCache.has(playerId)) return awardCache.get(playerId);
-  const data=await wiki({action:"wbgetentities",ids:playerId,props:"claims",format:"json"});
-  const statements=data.entities?.[playerId]?.claims?.P166||[];
-  const entries=statements.map(statement=>({
-    id:statement.mainsnak?.datavalue?.value?.id,
-    date:statement.qualifiers?.P585?.[0]?.datavalue?.value||null
-  })).filter(item=>item.id);
-  const ids=[...new Set(entries.map(x=>x.id))];
-  const entities=ids.length?await getEntities(ids,"labels"):{};
-  const awards=entries.map(item=>({
-    name:getLabel(entities[item.id]),
-    date:item.date?formatDateValue(item.date,item.date.precision):""
-  }));
-  awardCache.set(playerId,awards);
-  return awards;
-}
+      /* Carrière */
+      const NATIONAL_TEAM_CLASS = "Q6979593";
 
-/* Vidéos YouTube. La clé doit être configurée et limitée dans Google Cloud. */
-async function getVideos(name){
-  const cacheKey=normalizeText(name);
-  if(videoCache.has(cacheKey)) return videoCache.get(cacheKey);
-  if(!YOUTUBE_API_KEY||YOUTUBE_API_KEY==="REMPLACER_PAR_TA_NOUVELLE_CLE") return [];
-  try{
-    const url=new URL("https://www.googleapis.com/youtube/v3/search");
-    url.search=new URLSearchParams({
-      part:"snippet",q:name+" football highlights buts",
-      type:"video",maxResults:"4",key:YOUTUBE_API_KEY,safeSearch:"strict"
-    });
-    const response=await fetch(url);
-    if(!response.ok) throw new Error("YouTube API "+response.status);
-    const data=await response.json();
-    const videos=(data.items||[]).filter(x=>x.id?.videoId).map(x=>({
-      id:x.id.videoId,title:x.snippet?.title||"Vidéo"
-    }));
-    videoCache.set(cacheKey,videos);
-    return videos;
-  }catch(error){
-    console.warn("Vidéos indisponibles",error);
-    return [];
-  }
-}
+      function isClearlyOtherSport(team) {
+        const text = normalizeText(
+          getLabel(team) +
+            " " +
+            (team?.descriptions?.fr?.value || "") +
+            " " +
+            (team?.descriptions?.en?.value || ""),
+        );
+        return [
+          "rugby",
+          "basketball",
+          "cricket",
+          "handball",
+          "volleyball",
+          "ice hockey",
+          "hockey sur glace",
+          "baseball",
+        ].some((s) => text.includes(s));
+      }
+      function isNationalTeam(team, classes) {
+        const description = normalizeText(
+          (team?.descriptions?.fr?.value || "") +
+            " " +
+            (team?.descriptions?.en?.value || ""),
+        );
+        const name = normalizeText(getLabel(team));
+        const instance = getClaimIds(team, "P31");
+        const classText = normalizeText(classes.join(" "));
+        if (instance.includes(NATIONAL_TEAM_CLASS)) return true;
+        if (
+          /national association football team|national football team|equipe nationale de football/.test(
+            description,
+          )
+        )
+          return true;
+        if (
+          /national association football team|equipe nationale de football/.test(
+            classText,
+          )
+        )
+          return true;
+        return /\b(national team|equipe nationale|seleccion nacional|nationalmannschaft)\b/.test(
+          name,
+        );
+      }
+      function dateYear(value) {
+        const raw = typeof value === "string" ? value : value?.time || "";
+        const match = raw.match(/\d{4}/);
+        return match ? Number(match[0]) : 0;
+      }
 
-function getFavorites(){
-  try{return JSON.parse(localStorage.getItem("footsearch_favorites")||"[]")}
-  catch{return []}
-}
-function favoriteKey(player){return player.id||player.name}
-function isFavorite(player){return getFavorites().includes(favoriteKey(player))}
-function toggleFavorite(player){
-  const key=favoriteKey(player);
-  let favorites=getFavorites();
-  favorites=favorites.includes(key)?favorites.filter(x=>x!==key):[...favorites,key];
-  try{localStorage.setItem("footsearch_favorites",JSON.stringify(favorites))}catch(error){}
-  return favorites.includes(key);
-}
+      async function getCareer(playerId) {
+        if (careerCache.has(playerId)) return careerCache.get(playerId);
+        const data = await wiki({
+          action: "wbgetentities",
+          ids: playerId,
+          props: "claims",
+          format: "json",
+        });
+        const statements = data.entities?.[playerId]?.claims?.P54 || [];
+        const entries = statements
+          .map((statement) => {
+            const qualifiers = statement.qualifiers || {};
+            return {
+              teamId: statement.mainsnak?.datavalue?.value?.id,
+              start: qualifiers.P580?.[0]?.datavalue?.value || null,
+              end: qualifiers.P582?.[0]?.datavalue?.value || null,
+            };
+          })
+          .filter((item) => item.teamId && (item.start || item.end));
 
-function playerCountry(player){return player.country||player.countryLabel||"Non renseigné"}
-function playerPosition(player){return translatePosition(player.position||player.positionLabel||"")}
-function getCurrentClub(player){return player.club||player.currentClub||""}
+        if (!entries.length) {
+          const empty = { international: [], clubs: [] };
+          careerCache.set(playerId, empty);
+          return empty;
+        }
 
-function fillFilters(players){
-  const fields=[
-    ["positionFilter","Tous les postes",players.map(playerPosition)],
-    ["countryFilter","Toutes les nationalités",players.map(playerCountry)],
-    ["clubFilter","Tous les clubs",players.map(getCurrentClub)]
-  ];
-  for(const [id,first,values] of fields){
-    const select=$(id),previous=select.value;
-    const list=[...new Set(values.filter(x=>x&&x!=="Non renseigné"))].sort();
-    select.innerHTML=`<option value="">${first}</option>`+
-      list.map(value=>`<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`).join("");
-    select.value=list.includes(previous)?previous:"";
-  }
-}
+        const teamIds = [...new Set(entries.map((x) => x.teamId))];
+        const teams = await getEntities(teamIds, "labels|descriptions|claims");
+        const classIds = teamIds.flatMap((id) => getClaimIds(teams[id], "P31"));
+        const classes = classIds.length
+          ? await getEntities(classIds, "labels|descriptions")
+          : {};
 
-function getFilteredPlayers(){
-  const position=$("positionFilter").value;
-  const country=$("countryFilter").value;
-  const club=$("clubFilter").value;
-  return lastSearchPlayers.filter(player=>
-    (!position||playerPosition(player)===position)&&
-    (!country||playerCountry(player)===country)&&
-    (!club||getCurrentClub(player)===club)
-  );
-}
+        function teamClasses(team) {
+          return getClaimIds(team, "P31")
+            .map((id) => getLabel(classes[id]))
+            .filter(Boolean);
+        }
 
-function renderResults(players){
-  const results=$("results");
-  results.innerHTML="";
-  $("resultCount").textContent=players.length+" résultat(s)";
-  if(!players.length){
-    $("status").textContent="Aucun joueur ne correspond. Essaie son nom complet ou vérifie l'orthographe.";
-    return;
-  }
-  $("status").textContent="Ouvre un profil ou sélectionne deux joueurs pour les comparer.";
-  for(const player of players){
-    const card=document.createElement("article");
-    card.className="card";
-    const image=getPhotoUrl(player);
-    const favorite=isFavorite(player);
-    const key=favoriteKey(player);
-    const selected=selectedForCompare.some(x=>favoriteKey(x)===key);
-    card.innerHTML=`
-      <div class="card-photo" role="button" tabindex="0" aria-label="Ouvrir le profil de ${escapeHTML(player.name)}">
-        ${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(player.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=placeholder>⚽</div>'">`:`<div class="placeholder">⚽</div>`}
-      </div>
-      <div class="card-info">
-        <h3>${escapeHTML(player.name)}</h3>
-        <span class="tag">${escapeHTML(playerPosition(player))}</span>
-        <p>${escapeHTML(player.description||"Joueur de football")}</p>
-        <p>${escapeHTML(playerCountry(player))}</p>
-        <div class="card-actions">
-          <button class="primary open-card">Voir le profil</button>
-          <button class="favorite-button ${favorite?"active":""}" title="Favori">${favorite?"★":"☆"}</button>
-        </div>
-        <label class="compare-check">
-          <input type="checkbox" class="compare-input" ${selected?"checked":""}>
-          Ajouter à la comparaison
-        </label>
-      </div>`;
-    card.querySelector(".card-photo").addEventListener("click",()=>openProfile(player));
-    card.querySelector(".card-photo").addEventListener("keydown",event=>{
-      if(event.key==="Enter"||event.key===" ") openProfile(player);
-    });
-    card.querySelector(".open-card").addEventListener("click",()=>openProfile(player));
-    card.querySelector(".favorite-button").addEventListener("click",event=>{
-      const active=toggleFavorite(player);
-      event.currentTarget.textContent=active?"★":"☆";
-      event.currentTarget.classList.toggle("active",active);
-    });
-    card.querySelector(".compare-input").addEventListener("change",event=>{
-      selectForComparison(player,event.target.checked);
-    });
-    results.appendChild(card);
-  }
-}
+        const international = [],
+          clubs = [];
+        for (const entry of entries) {
+          const team = teams[entry.teamId];
+          if (!team || isClearlyOtherSport(team)) continue;
+          const national = isNationalTeam(team, teamClasses(team));
+          const item = {
+            team: getLabel(team),
+            start: entry.start
+              ? formatDateValue(entry.start, entry.start.precision)
+              : "Date inconnue",
+            end: entry.end
+              ? formatDateValue(entry.end, entry.end.precision)
+              : "En cours",
+            sort: dateYear(entry.start),
+          };
+          (national ? international : clubs).push(item);
+        }
+        international.sort((a, b) => a.sort - b.sort);
+        clubs.sort((a, b) => a.sort - b.sort);
+        const result = { international, clubs };
+        careerCache.set(playerId, result);
+        return result;
+      }
 
-function selectForComparison(player,checked){
-  const key=favoriteKey(player);
-  if(checked){
-    if(selectedForCompare.length>=2){
-      alert("Tu peux comparer deux joueurs à la fois.");
-      renderResults(getFilteredPlayers());return;
-    }
-    if(!selectedForCompare.some(x=>favoriteKey(x)===key)) selectedForCompare.push(player);
-  }else{
-    selectedForCompare=selectedForCompare.filter(x=>favoriteKey(x)!==key);
-  }
-  updateCompareBar();
-}
+      /* Palmarès */
+      async function getAwards(playerId) {
+        if (awardCache.has(playerId)) return awardCache.get(playerId);
+        const data = await wiki({
+          action: "wbgetentities",
+          ids: playerId,
+          props: "claims",
+          format: "json",
+        });
+        const statements = data.entities?.[playerId]?.claims?.P166 || [];
+        const entries = statements
+          .map((statement) => ({
+            id: statement.mainsnak?.datavalue?.value?.id,
+            date: statement.qualifiers?.P585?.[0]?.datavalue?.value || null,
+          }))
+          .filter((item) => item.id);
+        const ids = [...new Set(entries.map((x) => x.id))];
+        const entities = ids.length ? await getEntities(ids, "labels") : {};
+        const awards = entries.map((item) => ({
+          name: getLabel(entities[item.id]),
+          date: item.date
+            ? formatDateValue(item.date, item.date.precision)
+            : "",
+        }));
+        awardCache.set(playerId, awards);
+        return awards;
+      }
 
-function updateCompareBar(){
-  const count=selectedForCompare.length;
-  $("compareBar").classList.toggle("hidden",count===0);
-  $("compareCount").textContent=`${count} joueur${count>1?"s":""} sélectionné${count>1?"s":""}`;
-  $("compareButton").disabled=count!==2;
-}
+      /* Vidéos YouTube intégrées */
+      async function getVideos(name) {
+        const cacheKey = normalizeText(name);
+        if (videoCache.has(cacheKey)) return videoCache.get(cacheKey);
+        if (
+          !YOUTUBE_API_KEY ||
+          YOUTUBE_API_KEY === "REMPLACER_PAR_TA_NOUVELLE_CLE"
+        )
+          return [];
+        try {
+          const url = new URL("https://www.googleapis.com/youtube/v3/search");
+          url.search = new URLSearchParams({
+            part: "snippet",
+            q: name + " football highlights buts",
+            type: "video",
+            maxResults: "4",
+            key: YOUTUBE_API_KEY,
+            safeSearch: "strict",
+          });
+          const response = await fetch(url);
+          if (!response.ok) throw new Error("YouTube API " + response.status);
+          const data = await response.json();
+          const videos = (data.items || [])
+            .filter((x) => x.id?.videoId)
+            .map((x) => ({
+              id: x.id.videoId,
+              title: x.snippet?.title || "Vidéo",
+            }));
+          videoCache.set(cacheKey, videos);
+          return videos;
+        } catch (error) {
+          console.warn("Vidéos indisponibles", error);
+          return [];
+        }
+      }
 
-function renderCareer(items,message){
-  if(!items.length) return `<div class="empty">${escapeHTML(message)}</div>`;
-  return items.map(item=>`
-    <div class="career-item">
-      <div class="career-date">${escapeHTML(item.start)} – ${escapeHTML(item.end)}</div>
-      <div class="career-team">${escapeHTML(item.team)}</div>
-    </div>`).join("");
-}
+      function getFavorites() {
+        try {
+          return JSON.parse(
+            localStorage.getItem("footsearch_favorites") || "[]",
+          );
+        } catch {
+          return [];
+        }
+      }
+      function favoriteKey(player) {
+        return player.id || player.name;
+      }
+      function isFavorite(player) {
+        return getFavorites().includes(favoriteKey(player));
+      }
+      function toggleFavorite(player) {
+        const key = favoriteKey(player);
+        let favorites = getFavorites();
+        favorites = favorites.includes(key)
+          ? favorites.filter((x) => x !== key)
+          : [...favorites, key];
+        try {
+          localStorage.setItem(
+            "footsearch_favorites",
+            JSON.stringify(favorites),
+          );
+        } catch (error) {}
+        return favorites.includes(key);
+      }
 
-function renderAwards(items){
-  if(!items.length) return `<div class="empty">Aucune distinction n'est enregistrée dans Wikidata pour ce joueur. Cela ne signifie pas qu'il n'a remporté aucun trophée.</div>`;
-  return items.map(item=>`
-    <div class="award-item">
-      <div class="award-icon">🏆</div>
-      <div><div class="award-name">${escapeHTML(item.name)}</div>
-      ${item.date?`<small class="muted">${escapeHTML(item.date)}</small>`:""}</div>
-    </div>`).join("");
-}
+      function playerCountry(player) {
+        return player.country || "Non renseigné";
+      }
+      function playerPosition(player) {
+        return translatePosition(player.position || "");
+      }
+      function getCurrentClub(player) {
+        return player.club || "";
+      }
 
-function renderVideos(items,name){
-  if(!items.length){
-    const message=YOUTUBE_API_KEY==="REMPLACER_PAR_TA_NOUVELLE_CLE"
-      ?"Les vidéos nécessitent une clé YouTube Data API v3 configurée."
-      :"Aucune vidéo disponible. Vérifie la clé API, son quota et ses restrictions.";
-    return `<div class="empty">${escapeHTML(message)}</div>`;
-  }
-  return `<div class="video-grid">${items.map(item=>`
-    <div class="video">
-      <iframe src="https://www.youtube.com/embed/${encodeURIComponent(item.id)}?rel=0&origin=${encodeURIComponent(location.origin)}"
-        title="Vidéo de ${escapeHTML(name)}" referrerpolicy="origin"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowfullscreen loading="lazy"></iframe>
-      <p>${escapeHTML(item.title)}</p>
-    </div>`).join("")}</div>`;
-}
+      function fillFilters(players) {
+        const fields = [
+          ["positionFilter", "Tous les postes", players.map(playerPosition)],
+          [
+            "countryFilter",
+            "Toutes les nationalités",
+            players.map(playerCountry),
+          ],
+          ["clubFilter", "Tous les clubs", players.map(getCurrentClub)],
+        ];
+        for (const [id, first, values] of fields) {
+          const select = $(id),
+            previous = select.value;
+          const list = [
+            ...new Set(values.filter((x) => x && x !== "Non renseigné")),
+          ].sort();
+          select.innerHTML =
+            `<option value="">${first}</option>` +
+            list
+              .map(
+                (value) =>
+                  `<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`,
+              )
+              .join("");
+          select.value = list.includes(previous) ? previous : "";
+        }
+      }
+      function getFilteredPlayers() {
+        const position = $("positionFilter").value;
+        const country = $("countryFilter").value;
+        const club = $("clubFilter").value;
+        return lastSearchPlayers.filter(
+          (player) =>
+            (!position || playerPosition(player) === position) &&
+            (!country || playerCountry(player) === country) &&
+            (!club || getCurrentClub(player) === club),
+        );
+      }
 
-async function loadPlayerDetails(player){
-  let country=null,position=null,foot=null;
-  const tasks=await Promise.allSettled([
-    player.countryId?getEntityLabel(player.countryId):Promise.resolve(null),
-    player.positionId?getEntityLabel(player.positionId):Promise.resolve(null),
-    player.footId?getEntityLabel(player.footId):Promise.resolve(null),
-    getCareer(player.id),
-    getAwards(player.id),
-    getVideos(player.name)
-  ]);
-  if(tasks[0].status==="fulfilled") country=tasks[0].value;
-  if(tasks[1].status==="fulfilled") position=tasks[1].value;
-  if(tasks[2].status==="fulfilled") foot=tasks[2].value;
-  return {
-    country,position,foot,
-    career:tasks[3].status==="fulfilled"?tasks[3].value:{international:[],clubs:[]},
-    awards:tasks[4].status==="fulfilled"?tasks[4].value:[],
-    videos:tasks[5].status==="fulfilled"?tasks[5].value:[]
-  };
-}
-
-async function openProfile(player){
-  const request=++currentProfileRequest;
-  $("suggestions").classList.add("hidden");
-  $("searchSection").classList.add("hidden");
-  $("comparisonSection").classList.add("hidden");
-  $("profileSection").classList.remove("hidden");
-  const content=$("profileContent");
-  content.innerHTML='<div class="loading"><span class="spinner"></span> Chargement du profil...</div>';
-
-  const photo=getPhotoUrl(player);
-  const birth=player.birth?formatDateValue(player.birth,player.birth.precision):"Non renseigné";
-  let details;
-  try{details=await loadPlayerDetails(player)}
-  catch(error){
-    console.error(error);
-    details={country:null,position:null,foot:null,career:{international:[],clubs:[]},awards:[],videos:[]};
-  }
-  if(request!==currentProfileRequest) return;
-
-  const country=translateCountry(details.country);
-  const position=translatePosition(details.position);
-  const age=player.birth?calculateAge(player.birth):"Non renseigné";
-  const favorite=isFavorite(player);
-
-  content.innerHTML=`
-    <div class="profile-hero">
-      <div class="profile-image">
-        ${photo?`<img src="${escapeHTML(photo)}" alt="${escapeHTML(player.name)}" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=placeholder>⚽</div>'">`:`<div class="placeholder">⚽</div>`}
-      </div>
-      <div class="profile-details">
-        <span class="tag">PROFIL JOUEUR</span>
-        <h1>${escapeHTML(player.name)}</h1>
-        <p class="profile-description">${escapeHTML(player.description)}</p>
-        <div class="stats">
-          <div class="stat"><small>Nationalité</small><strong>${escapeHTML(country)}</strong></div>
-          <div class="stat"><small>Poste</small><strong>${escapeHTML(position)}</strong></div>
-          <div class="stat"><small>Date de naissance</small><strong>${escapeHTML(birth)}</strong></div>
-          <div class="stat"><small>Âge</small><strong>${escapeHTML(age)}</strong></div>
-          <div class="stat"><small>Taille</small><strong>${escapeHTML(formatHeight(player.height))}</strong></div>
-          <div class="stat"><small>Pied préféré</small><strong>${escapeHTML(details.foot||"Non renseigné")}</strong></div>
-          <div class="stat"><small>Numéro de maillot</small><strong>${escapeHTML(player.shirtNumber||"Non renseigné")}</strong></div>
-          <div class="stat"><small>Club renseigné</small><strong>Voir carrière</strong></div>
-        </div>
-        <div class="profile-buttons">
-          <button class="favorite-button ${favorite?"active":""}" id="profileFavorite">${favorite?"★ Retirer des favoris":"☆ Ajouter aux favoris"}</button>
-          <button class="secondary" id="profileCompare">Ajouter à la comparaison</button>
-        </div>
-      </div>
+      function renderResults(players) {
+        const results = $("results");
+        results.innerHTML = "";
+        $("resultCount").textContent = players.length + " résultat(s)";
+        if (!players.length) {
+          $("status").textContent =
+            "Aucun joueur vérifié trouvé. Essaie son nom complet ou une autre orthographe.";
+          return;
+        }
+        $("status").textContent =
+          "Résultats vérifiés : uniquement des personnes identifiées comme joueurs de football.";
+        for (const player of players) {
+          const card = document.createElement("article");
+          card.className = "card";
+          const image = getPhotoUrl(player);
+          const favorite = isFavorite(player);
+          const key = favoriteKey(player);
+          const selected = selectedForCompare.some(
+            (x) => favoriteKey(x) === key,
+          );
+          card.innerHTML = `
+   <div class="card-photo" role="button" tabindex="0" aria-label="Ouvrir ${escapeHTML(player.name)}">
+    ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(player.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=placeholder>⚽</div>'">` : `<div class="placeholder">⚽</div>`}
+   </div>
+   <div class="card-info">
+    <h3>${escapeHTML(player.name)}</h3>
+    <span class="tag">${escapeHTML(playerPosition(player))}</span>
+    <p>${escapeHTML(player.description || "Joueur de football")}</p>
+    <p>${escapeHTML(playerCountry(player))}</p>
+    <div class="card-actions">
+     <button class="primary open-card">Voir le profil</button>
+     <button class="favorite-button ${favorite ? "active" : ""}" title="Favori">${favorite ? "★" : "☆"}</button>
     </div>
+    <label class="compare-check"><input type="checkbox" class="compare-input" ${selected ? "checked" : ""}> Ajouter à la comparaison</label>
+   </div>`;
+          card
+            .querySelector(".card-photo")
+            .addEventListener("click", () => openProfile(player));
+          card
+            .querySelector(".card-photo")
+            .addEventListener("keydown", (event) => {
+              if (event.key === "Enter" || event.key === " ")
+                openProfile(player);
+            });
+          card
+            .querySelector(".open-card")
+            .addEventListener("click", () => openProfile(player));
+          card
+            .querySelector(".favorite-button")
+            .addEventListener("click", (event) => {
+              const active = toggleFavorite(player);
+              event.currentTarget.textContent = active ? "★" : "☆";
+              event.currentTarget.classList.toggle("active", active);
+            });
+          card
+            .querySelector(".compare-input")
+            .addEventListener("change", (event) => {
+              selectForComparison(player, event.target.checked);
+            });
+          results.appendChild(card);
+        }
+      }
 
-    <section class="panel">
-      <h2><span>01.</span> Carrière internationale</h2>
-      <p class="panel-intro">Sélections nationales identifiées dans Wikidata lorsque les informations sont disponibles.</p>
-      ${renderCareer(details.career.international,"Aucune période internationale datée n'a été identifiée dans la base consultée.")}
-    </section>
-    <section class="panel">
-      <h2><span>02.</span> Clubs et carrière</h2>
-      <p class="panel-intro">Clubs associés au joueur dans Wikidata. Les périodes sans aucune date sont écartées.</p>
-      ${renderCareer(details.career.clubs,"Aucune période de club datée n'a été identifiée dans la base consultée.")}
-    </section>
-    <section class="panel">
-      <h2><span>03.</span> Palmarès et distinctions</h2>
-      ${renderAwards(details.awards)}
-    </section>
-    <section class="panel">
-      <h2><span>04.</span> Vidéos et moments forts</h2>
-      ${renderVideos(details.videos,player.name)}
-    </section>
-    <p class="notice">Les informations proviennent de bases contributives. Elles peuvent être incomplètes, anciennes ou mal classées. Une absence de donnée ne signifie pas que le joueur n'a pas réalisé cette performance.</p>`;
+      function selectForComparison(player, checked) {
+        const key = favoriteKey(player);
+        if (checked) {
+          if (selectedForCompare.length >= 2) {
+            alert("Tu peux comparer deux joueurs à la fois.");
+            renderResults(getFilteredPlayers());
+            return;
+          }
+          if (!selectedForCompare.some((x) => favoriteKey(x) === key))
+            selectedForCompare.push(player);
+        } else {
+          selectedForCompare = selectedForCompare.filter(
+            (x) => favoriteKey(x) !== key,
+          );
+        }
+        updateCompareBar();
+      }
+      function updateCompareBar() {
+        const count = selectedForCompare.length;
+        $("compareBar").classList.toggle("hidden", count === 0);
+        $("compareCount").textContent =
+          `${count} joueur${count > 1 ? "s" : ""} sélectionné${count > 1 ? "s" : ""}`;
+        $("compareButton").disabled = count !== 2;
+      }
+      function renderCareer(items, message) {
+        if (!items.length)
+          return `<div class="empty">${escapeHTML(message)}</div>`;
+        return items
+          .map(
+            (item) => `
+  <div class="career-item">
+   <div class="career-date">${escapeHTML(item.start)} – ${escapeHTML(item.end)}</div>
+   <div class="career-team">${escapeHTML(item.team)}</div>
+  </div>`,
+          )
+          .join("");
+      }
+      function renderAwards(items) {
+        if (!items.length)
+          return `<div class="empty">Aucune distinction enregistrée dans Wikidata. Cela ne signifie pas que le joueur n'a remporté aucun trophée.</div>`;
+        return items
+          .map(
+            (item) => `
+  <div class="award-item"><div class="award-icon">🏆</div>
+   <div><div class="award-name">${escapeHTML(item.name)}</div>
+   ${item.date ? `<small class="muted">${escapeHTML(item.date)}</small>` : ""}</div>
+  </div>`,
+          )
+          .join("");
+      }
+      function renderVideos(items, name) {
+        if (!items.length) {
+          const message =
+            YOUTUBE_API_KEY === "REMPLACER_PAR_TA_NOUVELLE_CLE"
+              ? "Les vidéos nécessitent une clé YouTube Data API v3 configurée."
+              : "Aucune vidéo disponible. Vérifie la clé API, son quota et ses restrictions.";
+          return `<div class="empty">${escapeHTML(message)}</div>`;
+        }
+        return `<div class="video-grid">${items
+          .map(
+            (item) => `
+  <div class="video">
+   <iframe src="https://www.youtube.com/embed/${encodeURIComponent(item.id)}?rel=0&origin=${encodeURIComponent(location.origin)}"
+    title="Vidéo de ${escapeHTML(name)}" referrerpolicy="origin"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    allowfullscreen loading="lazy"></iframe>
+   <p>${escapeHTML(item.title)}</p>
+  </div>`,
+          )
+          .join("")}</div>`;
+      }
 
-  $("profileFavorite").addEventListener("click",()=>{
-    const active=toggleFavorite(player);
-    $("profileFavorite").textContent=active?"★ Retirer des favoris":"☆ Ajouter aux favoris";
-    $("profileFavorite").classList.toggle("active",active);
-  });
-  $("profileCompare").addEventListener("click",()=>{
-    const key=favoriteKey(player);
-    if(selectedForCompare.some(x=>favoriteKey(x)===key)){
-      alert("Ce joueur est déjà sélectionné.");return;
-    }
-    if(selectedForCompare.length>=2){
-      alert("La comparaison est limitée à deux joueurs.");return;
-    }
-    selectedForCompare.push(player);updateCompareBar();
-    alert("Joueur ajouté. Retourne aux résultats pour choisir le deuxième.");
-  });
-}
+      async function loadPlayerDetails(player) {
+        const tasks = await Promise.allSettled([
+          player.countryId
+            ? getEntityLabel(player.countryId)
+            : Promise.resolve(null),
+          player.positionId
+            ? getEntityLabel(player.positionId)
+            : Promise.resolve(null),
+          player.footId ? getEntityLabel(player.footId) : Promise.resolve(null),
+          getCareer(player.id),
+          getAwards(player.id),
+          getVideos(player.name),
+        ]);
+        return {
+          country: tasks[0].status === "fulfilled" ? tasks[0].value : null,
+          position: tasks[1].status === "fulfilled" ? tasks[1].value : null,
+          foot: tasks[2].status === "fulfilled" ? tasks[2].value : null,
+          career:
+            tasks[3].status === "fulfilled"
+              ? tasks[3].value
+              : { international: [], clubs: [] },
+          awards: tasks[4].status === "fulfilled" ? tasks[4].value : [],
+          videos: tasks[5].status === "fulfilled" ? tasks[5].value : [],
+        };
+      }
 
-async function getComparisonData(player){
-  const details=await loadPlayerDetails(player);
-  return {
-    name:player.name,photo:getPhotoUrl(player),
-    country:translateCountry(details.country),
-    position:translatePosition(details.position),
-    birth:player.birth?formatDateValue(player.birth,player.birth.precision):"Non renseigné",
-    age:player.birth?calculateAge(player.birth):"Non renseigné",
-    height:formatHeight(player.height),
-    foot:details.foot||"Non renseigné",
-    shirt:player.shirtNumber||"Non renseigné",
-    clubs:details.career.clubs.map(x=>x.team),
-    international:details.career.international.map(x=>x.team),
-    awards:details.awards.map(x=>x.name)
-  };
-}
+      async function openProfile(player) {
+        const request = ++currentProfileRequest;
+        $("suggestions").classList.add("hidden");
+        $("searchSection").classList.add("hidden");
+        $("comparisonSection").classList.add("hidden");
+        $("profileSection").classList.remove("hidden");
+        const content = $("profileContent");
+        content.innerHTML =
+          '<div class="loading"><span class="spinner"></span> Chargement du profil...</div>';
 
-function listHTML(items){
-  return items.length?items.map(escapeHTML).join("<br>"):"Non renseigné";
-}
+        const photo = getPhotoUrl(player);
+        const birth = player.birth
+          ? formatDateValue(player.birth, player.birth.precision)
+          : "Non renseigné";
+        let details;
+        try {
+          details = await loadPlayerDetails(player);
+        } catch (error) {
+          console.error(error);
+          details = {
+            country: null,
+            position: null,
+            foot: null,
+            career: { international: [], clubs: [] },
+            awards: [],
+            videos: [],
+          };
+        }
+        if (request !== currentProfileRequest) return;
 
-async function showComparison(){
-  if(selectedForCompare.length!==2) return;
-  $("searchSection").classList.add("hidden");
-  $("profileSection").classList.add("hidden");
-  $("comparisonSection").classList.remove("hidden");
-  $("comparisonContent").innerHTML='<div class="loading"><span class="spinner"></span> Préparation de la comparaison...</div>';
-  try{
-    const [a,b]=await Promise.all(selectedForCompare.map(getComparisonData));
-    $("comparisonContent").innerHTML=`
-      <div class="section-title"><h2>Comparaison des joueurs</h2><span class="muted">Face-à-face</span></div>
-      <section class="panel"><div class="compare-table-wrap">
-        <table class="compare-table">
-          <thead><tr><th>Critère</th>
-            <th>${a.photo?`<img src="${escapeHTML(a.photo)}" alt="" style="width:85px;height:85px;object-fit:contain;display:block;margin-bottom:8px" onerror="this.style.display='none'">`:""}${escapeHTML(a.name)}</th>
-            <th>${b.photo?`<img src="${escapeHTML(b.photo)}" alt="" style="width:85px;height:85px;object-fit:contain;display:block;margin-bottom:8px" onerror="this.style.display='none'">`:""}${escapeHTML(b.name)}</th>
-          </tr></thead>
-          <tbody>
-            <tr><td>Nationalité</td><td>${escapeHTML(a.country)}</td><td>${escapeHTML(b.country)}</td></tr>
-            <tr><td>Poste</td><td>${escapeHTML(a.position)}</td><td>${escapeHTML(b.position)}</td></tr>
-            <tr><td>Naissance</td><td>${escapeHTML(a.birth)}</td><td>${escapeHTML(b.birth)}</td></tr>
-            <tr><td>Âge</td><td>${escapeHTML(a.age)}</td><td>${escapeHTML(b.age)}</td></tr>
-            <tr><td>Taille</td><td>${escapeHTML(a.height)}</td><td>${escapeHTML(b.height)}</td></tr>
-            <tr><td>Pied préféré</td><td>${escapeHTML(a.foot)}</td><td>${escapeHTML(b.foot)}</td></tr>
-            <tr><td>Numéro</td><td>${escapeHTML(a.shirt)}</td><td>${escapeHTML(b.shirt)}</td></tr>
-            <tr><td>Clubs</td><td>${listHTML(a.clubs)}</td><td>${listHTML(b.clubs)}</td></tr>
-            <tr><td>Sélections</td><td>${listHTML(a.international)}</td><td>${listHTML(b.international)}</td></tr>
-            <tr><td>Palmarès enregistré</td><td>${listHTML(a.awards)}</td><td>${listHTML(b.awards)}</td></tr>
-          </tbody>
-        </table></div>
-        <p class="notice">Les données affichées sont celles disponibles dans les sources consultées. Cette comparaison ne constitue pas un classement sportif.</p>
-      </section>`;
-  }catch(error){
-    console.error(error);
-    $("comparisonContent").innerHTML='<div class="empty">Impossible de préparer la comparaison. Réessaie dans un instant.</div>';
-  }
-}
+        const country = translateCountry(details.country);
+        const position = translatePosition(details.position);
+        const age = player.birth ? calculateAge(player.birth) : "Non renseigné";
+        const favorite = isFavorite(player);
 
-async function performSearch(){
-  const name=$("searchInput").value.trim();
-  if(!name) return;
-  const request=++searchRequest;
-  suggestionRequest++;
-  $("suggestions").classList.add("hidden");
-  $("profileSection").classList.add("hidden");
-  $("comparisonSection").classList.add("hidden");
-  $("searchSection").classList.remove("hidden");
-  $("results").innerHTML="";
-  $("resultCount").textContent="";
-  $("status").innerHTML='<span class="loading"><span class="spinner"></span> Recherche des joueurs de football...</span>';
+        content.innerHTML = `
+  <div class="profile-hero">
+   <div class="profile-image">
+    ${photo ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(player.name)}" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=placeholder>⚽</div>'">` : `<div class="placeholder">⚽</div>`}
+   </div>
+   <div class="profile-details">
+    <span class="tag">PROFIL JOUEUR</span>
+    <h1>${escapeHTML(player.name)}</h1>
+    <p class="profile-description">${escapeHTML(player.description)}</p>
+    <div class="stats">
+     <div class="stat"><small>Nationalité</small><strong>${escapeHTML(country)}</strong></div>
+     <div class="stat"><small>Poste</small><strong>${escapeHTML(position)}</strong></div>
+     <div class="stat"><small>Date de naissance</small><strong>${escapeHTML(birth)}</strong></div>
+     <div class="stat"><small>Âge</small><strong>${escapeHTML(age)}</strong></div>
+     <div class="stat"><small>Taille</small><strong>${escapeHTML(formatHeight(player.height))}</strong></div>
+     <div class="stat"><small>Pied préféré</small><strong>${escapeHTML(details.foot || "Non renseigné")}</strong></div>
+     <div class="stat"><small>Numéro de maillot</small><strong>${escapeHTML(player.shirtNumber || "Non renseigné")}</strong></div>
+    </div>
+    <div class="profile-buttons">
+     <button class="favorite-button ${favorite ? "active" : ""}" id="profileFavorite">${favorite ? "★ Retirer des favoris" : "☆ Ajouter aux favoris"}</button>
+     <button class="secondary" id="profileCompare">Ajouter à la comparaison</button>
+    </div>
+   </div>
+  </div>
+  <section class="panel">
+   <h2><span>01.</span> Carrière internationale</h2>
+   <p class="panel-intro">Sélections nationales identifiées dans Wikidata.</p>
+   ${renderCareer(details.career.international, "Aucune période internationale datée identifiée dans la base consultée.")}
+  </section>
+  <section class="panel">
+   <h2><span>02.</span> Clubs et carrière</h2>
+   <p class="panel-intro">Les périodes sans aucune date sont écartées.</p>
+   ${renderCareer(details.career.clubs, "Aucune période de club datée identifiée dans la base consultée.")}
+  </section>
+  <section class="panel"><h2><span>03.</span> Palmarès et distinctions</h2>${renderAwards(details.awards)}</section>
+  <section class="panel"><h2><span>04.</span> Vidéos et moments forts</h2>${renderVideos(details.videos, player.name)}</section>
+  <p class="notice">Les informations proviennent de bases contributives. Elles peuvent être incomplètes ou anciennes. Une absence de donnée ne signifie pas que le joueur n'a pas réalisé cette performance.</p>`;
 
-  try{
-    const players=await searchPlayers(name);
-    if(request!==searchRequest) return;
-    lastSearchPlayers=players;
-    selectedForCompare=[];
-    updateCompareBar();
-    fillFilters(players);
-    renderResults(players);
-  }catch(error){
-    console.error(error);
-    $("status").textContent="La recherche a échoué. Vérifie ta connexion et réessaie.";
-  }
-}
+        $("profileFavorite").addEventListener("click", () => {
+          const active = toggleFavorite(player);
+          $("profileFavorite").textContent = active
+            ? "★ Retirer des favoris"
+            : "☆ Ajouter aux favoris";
+          $("profileFavorite").classList.toggle("active", active);
+        });
+        $("profileCompare").addEventListener("click", () => {
+          const key = favoriteKey(player);
+          if (selectedForCompare.some((x) => favoriteKey(x) === key)) {
+            alert("Ce joueur est déjà sélectionné.");
+            return;
+          }
+          if (selectedForCompare.length >= 2) {
+            alert("La comparaison est limitée à deux joueurs.");
+            return;
+          }
+          selectedForCompare.push(player);
+          updateCompareBar();
+          alert(
+            "Joueur ajouté à la comparaison. Retourne aux résultats pour choisir le deuxième.",
+          );
+        });
+      }
 
-$("searchInput").addEventListener("input",updateSuggestions);
-$("searchInput").addEventListener("keydown",event=>{
-  if(event.key==="Enter"){event.preventDefault();performSearch()}
-  if(event.key==="Escape") $("suggestions").classList.add("hidden");
-});
-$("searchButton").addEventListener("click",performSearch);
-["positionFilter","countryFilter","clubFilter"].forEach(id=>{
-  $(id).addEventListener("change",()=>renderResults(getFilteredPlayers()));
-});
-$("compareButton").addEventListener("click",showComparison);
-$("clearCompareButton").addEventListener("click",()=>{
-  selectedForCompare=[];updateCompareBar();renderResults(getFilteredPlayers());
-});
-$("backButton").addEventListener("click",()=>{
-  currentProfileRequest++;
-  $("profileSection").classList.add("hidden");
-  $("searchSection").classList.remove("hidden");
-});
-$("backFromCompare").addEventListener("click",()=>{
-  $("comparisonSection").classList.add("hidden");
-  $("searchSection").classList.remove("hidden");
-});
-document.addEventListener("click",event=>{
-  if(!event.target.closest(".search-wrap")) $("suggestions").classList.add("hidden");
-});
-</script>
-</body>
+      async function getComparisonData(player) {
+        const details = await loadPlayerDetails(player);
+        return {
+          name: player.name,
+          photo: getPhotoUrl(player),
+          country: translateCountry(details.country),
+          position: translatePosition(details.position),
+          birth: player.birth
+            ? formatDateValue(player.birth, player.birth.precision)
+            : "Non renseigné",
+          age: player.birth ? calculateAge(player.birth) : "Non renseigné",
+          height: formatHeight(player.height),
+          foot: details.foot || "Non renseigné",
+          shirt: player.shirtNumber || "Non renseigné",
+          clubs: details.career.clubs.map((x) => x.team),
+          international: details.career.international.map((x) => x.team),
+          awards: details.awards.map((x) => x.name),
+        };
+      }
+      function listHTML(items) {
+        return items.length
+          ? items.map(escapeHTML).join("<br>")
+          : "Non renseigné";
+      }
+      async function showComparison() {
+        if (selectedForCompare.length !== 2) return;
+        $("searchSection").classList.add("hidden");
+        $("profileSection").classList.add("hidden");
+        $("comparisonSection").classList.remove("hidden");
+        $("comparisonContent").innerHTML =
+          '<div class="loading"><span class="spinner"></span> Préparation de la comparaison...</div>';
+        try {
+          const [a, b] = await Promise.all(
+            selectedForCompare.map(getComparisonData),
+          );
+          $("comparisonContent").innerHTML = `
+   <div class="section-title"><h2>Comparaison des joueurs</h2><span class="muted">Face-à-face</span></div>
+   <section class="panel"><div class="compare-table-wrap">
+    <table class="compare-table">
+     <thead><tr><th>Critère</th>
+      <th>${a.photo ? `<img src="${escapeHTML(a.photo)}" alt="" style="width:85px;height:85px;object-fit:contain;display:block;margin-bottom:8px">` : ""}${escapeHTML(a.name)}</th>
+      <th>${b.photo ? `<img src="${escapeHTML(b.photo)}" alt="" style="width:85px;height:85px;object-fit:contain;display:block;margin-bottom:8px">` : ""}${escapeHTML(b.name)}</th>
+     </tr></thead>
+     <tbody>
+      <tr><td>Nationalité</td><td>${escapeHTML(a.country)}</td><td>${escapeHTML(b.country)}</td></tr>
+      <tr><td>Poste</td><td>${escapeHTML(a.position)}</td><td>${escapeHTML(b.position)}</td></tr>
+      <tr><td>Naissance</td><td>${escapeHTML(a.birth)}</td><td>${escapeHTML(b.birth)}</td></tr>
+      <tr><td>Âge</td><td>${escapeHTML(a.age)}</td><td>${escapeHTML(b.age)}</td></tr>
+      <tr><td>Taille</td><td>${escapeHTML(a.height)}</td><td>${escapeHTML(b.height)}</td></tr>
+      <tr><td>Pied préféré</td><td>${escapeHTML(a.foot)}</td><td>${escapeHTML(b.foot)}</td></tr>
+      <tr><td>Numéro</td><td>${escapeHTML(a.shirt)}</td><td>${escapeHTML(b.shirt)}</td></tr>
+      <tr><td>Clubs</td><td>${listHTML(a.clubs)}</td><td>${listHTML(b.clubs)}</td></tr>
+      <tr><td>Sélections</td><td>${listHTML(a.international)}</td><td>${listHTML(b.international)}</td></tr>
+      <tr><td>Palmarès enregistré</td><td>${listHTML(a.awards)}</td><td>${listHTML(b.awards)}</td></tr>
+     </tbody>
+    </table>
+   </div><p class="notice">Les données affichées sont celles disponibles dans les sources consultées.</p></section>`;
+        } catch (error) {
+          console.error(error);
+          $("comparisonContent").innerHTML =
+            '<div class="empty">Impossible de préparer la comparaison. Réessaie.</div>';
+        }
+      }
+
+      async function performSearch() {
+        const name = $("searchInput").value.trim();
+        if (!name) return;
+        const request = ++searchRequest;
+        suggestionRequest++;
+        $("suggestions").classList.add("hidden");
+        $("profileSection").classList.add("hidden");
+        $("comparisonSection").classList.add("hidden");
+        $("searchSection").classList.remove("hidden");
+        $("results").innerHTML = "";
+        $("resultCount").textContent = "";
+        $("status").innerHTML =
+          '<span class="loading"><span class="spinner"></span> Recherche des footballeurs...</span>';
+
+        try {
+          const players = await searchPlayers(name);
+          if (request !== searchRequest) return;
+          lastSearchPlayers = players;
+          selectedForCompare = [];
+          updateCompareBar();
+          fillFilters(players);
+          renderResults(players);
+        } catch (error) {
+          console.error(error);
+          $("status").textContent =
+            "La recherche a échoué. Vérifie ta connexion et réessaie.";
+        }
+      }
+
+      $("searchInput").addEventListener("input", updateSuggestions);
+      $("searchInput").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          performSearch();
+        }
+        if (event.key === "Escape") $("suggestions").classList.add("hidden");
+      });
+      $("searchButton").addEventListener("click", performSearch);
+      ["positionFilter", "countryFilter", "clubFilter"].forEach((id) => {
+        $(id).addEventListener("change", () =>
+          renderResults(getFilteredPlayers()),
+        );
+      });
+      $("compareButton").addEventListener("click", showComparison);
+      $("clearCompareButton").addEventListener("click", () => {
+        selectedForCompare = [];
+        updateCompareBar();
+        renderResults(getFilteredPlayers());
+      });
+      $("backButton").addEventListener("click", () => {
+        currentProfileRequest++;
+        $("profileSection").classList.add("hidden");
+        $("searchSection").classList.remove("hidden");
+      });
+      $("backFromCompare").addEventListener("click", () => {
+        $("comparisonSection").classList.add("hidden");
+        $("searchSection").classList.remove("hidden");
+      });
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".search-wrap"))
+          $("suggestions").classList.add("hidden");
+      });
+    </script>
+  </body>
 </html>
+
 
